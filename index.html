@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cine español: el juego</title>
+<meta name="claude:search" content="Juego de estudio y autoevaluación sobre la historia del cine español, de 1895 a 2005. Tiene tres modos: test de preguntas por épocas, un reto de adivinar quién dirigió cada película y tarjetas para repasar. Estética de sala de cine oscura con rojo granate y dorado, como una claqueta o un concurso de preguntas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5efe6,#14090b);--panel:light-dark(#fff,#22121500);--card:light-dark(#ffffff,#2a1519);--ink:light-dark(#1c1012,#f6ece4);--soft:light-dark(#6b5a5c,#c9b5ae);--red:#9b1c2e;--gold:light-dark(#9a6a12,#e6b54a);--ok:light-dark(#1d7a46,#4cc785);--ko:light-dark(#b3261e,#ff7a70);--line:light-dark(#e5d9cf,#3d2328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:46px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff;padding:22px 0 18px;background-image:repeating-linear-gradient(-45deg,transparent 0 22px,rgba(0,0,0,.18) 22px 44px);background-size:100% 10px;background-repeat:no-repeat;background-position:bottom}
+header .wrap{position:relative}
+.love{position:absolute;top:0;right:16px;font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(17px,3.6vw,22px);letter-spacing:.04em;color:#ffd98a;transform:rotate(3deg)}
+header h1{padding-right:0}
+@media(max-width:600px){.love{position:static;display:block;text-align:right;transform:none;font-size:18px;margin:-6px 0 6px}}
+header h1{font-size:clamp(38px,8vw,56px)}
+header p{margin:4px 0 0;opacity:.9}
+.score{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.chip{background:rgba(0,0,0,.25);border-radius:999px;padding:5px 14px;font-weight:600;font-size:15px}
+</style>
+<header><div class="wrap">
+<span class="love">Alfonso te quiere mucho ♥</span>
+<h1>Cine español: el juego</h1>
+<p>De Gelabert a Amenábar. Responde, falla, aprende y repite.</p>
+<div class="score"><span class="chip" id="cPts">0 puntos</span><span class="chip" id="cRacha">Racha: 0</span><span class="chip" id="cRec">Récord: 0</span></div>
+</div></header>
+
+<style>
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 10px}
+nav button{background:var(--card);border:2px solid var(--line);font-weight:700;padding:8px 6px;font-size:15px}
+nav button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
+.opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;color:var(--soft);font-size:15px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;max-width:100%}
+</style>
+<main class="wrap">
+<nav>
+<button id="mQuiz" aria-pressed="true">Test</button>
+<button id="mDir" aria-pressed="false">¿Quién la dirigió?</button>
+<button id="mCards" aria-pressed="false">Tarjetas</button>
+</nav>
+<div class="opts" id="opts"><label for="bloque">Tema:</label><select id="bloque"></select>
+<label for="num">Preguntas:</label><select id="num"><option>10</option><option selected>15</option><option>25</option><option value="999">Todas</option></select></div>
+
+<style>
+.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.12);margin-bottom:28px}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:14px;font-weight:600;margin-bottom:6px}
+.q{font-size:clamp(20px,4.5vw,25px);font-weight:700;line-height:1.3;margin:4px 0 16px}
+.ans{display:grid;gap:10px}
+.ans button{background:var(--bg);border:2px solid var(--line);text-align:left;padding:10px 14px;font-weight:600;transition:transform .1s}
+.ans button:hover:not(:disabled){border-color:var(--gold)}
+.ans button:active{transform:scale(.99)}
+.ans .ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.ans .ko{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 18%,transparent)}
+.ans button:disabled{cursor:default}
+.exp{margin-top:14px;padding:12px 14px;border-left:4px solid var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent);border-radius:8px;display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{background:var(--red);color:#fff;font-weight:700;padding:10px 20px;flex:1 1 160px}
+.btn2{background:transparent;border:2px solid var(--line);font-weight:700;padding:10px 20px;flex:1 1 160px}
+.end{text-align:center}
+.end .big{font-size:clamp(64px,16vw,110px);color:var(--gold)}
+.fails{text-align:left;margin-top:16px}
+.fails div{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.fails b{color:var(--ok)}
+.flip{min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:22px;cursor:pointer;background:var(--bg)}
+.flip .front{font-size:clamp(20px,4.5vw,26px);font-weight:700}
+.flip .back{margin-top:14px;color:var(--ink);display:none;font-size:18px}
+.flip .back b{color:var(--gold)}
+.flip small{color:var(--soft);margin-top:12px}
+.note{color:var(--soft);font-size:14px;text-align:center;margin:-14px 0 26px}
+</style>
+<section class="stage" id="stage" aria-live="polite"><noscript><p><b>Este visor no ejecuta el juego.</b> Abre el archivo con un navegador (Chrome, Safari, Edge o Firefox).</p></noscript></section>
+<p class="note">Tus puntos y tu récord se guardan solo en este navegador.</p>
+</main>
+
+<script>
+{
+// [pregunta, correcta, [incorrectas], tema, explicación]
+const Q=[
+["¿Qué aparato llega a Madrid en 1895 sin demasiado éxito?","El kinetoscopio de Edison",["El cinematógrafo Lumière","El barcinógrafo","La linterna mágica de Pathé"],"Orígenes","En 1895 llega el kinetoscopio de Edison, de visionado individual, y no triunfa."],
+["¿Quién presenta el cinematógrafo Lumière en Madrid el 13 de mayo de 1896?","Alexandre Promio",["Fructuoso Gelabert","Segundo de Chomón","Eduardo Jimeno Correas"],"Orígenes","Promio presenta el cinematógrafo y consigue el respaldo de la familia real."],
+["¿Cuál es la primera película española (1896)?","Salida de misa de doce del Pilar",["Riña en un café","El hotel eléctrico","Terra baixa"],"Orígenes","La rodó Eduardo Jimeno Correas en 1896."],
+["¿Quién rodó la primera ficción española, Riña en un café (1897)?","Fructuoso Gelabert",["Segundo de Chomón","Adrià Gual","Alexandre Promio"],"Orígenes","Gelabert fabricó su propia cámara y fue guionista, camarógrafo y director."],
+["¿Qué autor adapta Gelabert en Films Barcelona (Terra baixa, María Rosa)?","Guimerá",["Cervantes","Calderón","Tolstói"],"Orígenes","Adapta dramas de Guimerá: Terra baixa (1907) y María Rosa (1908)."],
+["¿Por qué es conocido Segundo de Chomón?","Por los trucajes y efectos especiales",["Por ser el primer director sonoro","Por fundar CIFESA","Por inventar el star system"],"Orígenes","Es «el mago de los trucajes»: maquetas, doble impresión y rodaje fotograma a fotograma."],
+["¿Cuántas películas filmó aproximadamente Chomón?","Unas 500",["Unas 50","Unas 100","Unas 1.000"],"Orígenes","Unas 500; la que le dio fama fue El hotel eléctrico (1908)."],
+["¿En qué gran película de Abel Gance (1927) trabajó Chomón?","Napoleón",["Cabiria","Metrópolis","Las tres luces"],"Orígenes","Trabajó con Pathé, en Cabiria (1914) y en Napoleón (Abel Gance, 1927)."],
+["¿Qué ciudad fue la capital del cine español entre 1911 y 1922?","Barcelona",["Madrid","Valencia","Zaragoza"],"Barcelona y Madrid","Allí estaban Films Barcelona, Hispano Films, Royal Films, Iris Films y unas 30 productoras efímeras."],
+["¿Qué productora creó un incipiente star system (1915-1921)?","Studio Films",["Hispano Films","Barcinógrafo","Patria Films"],"Barcelona y Madrid","Studio Films intentó crear estrellas propias."],
+["¿Con qué serial lideraron Marro y Baños las aventuras en Hispano Films?","Los misterios de Barcelona (1915)",["La aldea maldita","Morena Clara","El negro que tenía el alma blanca"],"Barcelona y Madrid","Hispano Films se especializó en aventuras y seriales."],
+["¿Qué porcentaje de la producción de 1925 eran zarzuelas?","Más del 50 %",["Un 10 %","Un 25 %","Casi el 90 %"],"Barcelona y Madrid","Madrid toma el relevo con zarzuela y casticismo, pero el público se cansa del folclor."],
+["¿Cuál es la obra más significativa de Florián Rey en el mudo?","La aldea maldita (1929)",["Morena Clara","¡Se ha fugado un preso!","Surcos"],"Barcelona y Madrid","Florián Rey (1894-1962) y Benito Perojo son los grandes del mudo."],
+["¿Qué personaje cómico creó Benito Perojo?","«Peladilla»",["«Plácido»","«Marcelino»","«Carabel»"],"Barcelona y Madrid","Perojo creó a Peladilla y dirigió El negro que tenía el alma blanca (1926)."],
+["¿Qué productora republicana hacía un cine populista y conservador?","CIFESA",["Filmófono","Uninci","Films 59"],"República y guerra","CIFESA trabajaba con Perojo y Florián Rey; su gran éxito fue Morena Clara (1936)."],
+["¿Quién fundó Filmófono en 1929?","Ricardo Urgoiti",["Elías Querejeta","Luis Buñuel","Samuel Bronston"],"República y guerra","Filmófono (Urgoiti, 1929) produce con Buñuel comedias y melodramas desde 1935."],
+["¿Cuál fue la primera película española premiada en la Bienal de Venecia?","¡Se ha fugado un preso! (Perojo, 1933)",["Morena Clara","Viridiana","Bienvenido, Mr. Marshall"],"República y guerra","La dirigió Benito Perojo en 1933."],
+["¿Cómo se define el cine de la República?","Época dorada industrial pero creativamente escapista",["Cine de vanguardia muy político","Cine documental casi en exclusiva","Una época de crisis total sin producción"],"República y guerra","Géneros: musical, policíaco, bandidismo y cine clerical."],
+["¿Quién es el documentalista clave de la República?","Carlos Velo",["Carlos Saura","Basilio Martín Patino","Jorge Grau"],"República y guerra","Carlos Velo es el gran documentalista del periodo."],
+["En la Guerra Civil, ¿en qué bando quedó la industria del cine?","En el republicano",["En el sublevado","Se repartió a medias","Se trasladó a Francia"],"República y guerra","Los sublevados tuvieron que apoyarse en Alemania e Italia."],
+["¿Cuántos documentales de propaganda produjo la CNT-FAI?","69",["65","15","158"],"República y guerra","69 la CNT-FAI y 65 el Partido Comunista."],
+["¿Cuál es la película más famosa de apoyo a la República?","Sierra de Teruel / Espoir (Malraux, 1939)",["España leal en armas","Raza","Las Hurdes"],"República y guerra","La dirigió André Malraux en 1939."],
+["¿Dónde nació Luis Buñuel?","En Calanda (1900)",["En Huesca (1932)","En Zaragoza (1896)","En Madrid (1917)"],"Buñuel","Primogénito de siete hermanos; estudió con corazonistas y jesuitas."],
+["¿Con quién coincide Buñuel en la Residencia de Estudiantes?","Lorca y Dalí",["Berlanga y Bardem","Saura y Erice","Machado y Unamuno"],"Buñuel","Llega a Madrid a los 17 años y escribe poesía de vanguardia."],
+["¿Qué película hace que Buñuel decida ser cineasta?","Las tres luces (Fritz Lang, 1921)",["Metrópolis","Napoleón","El acorazado Potemkin"],"Buñuel","Después fue crítico en la Gaceta Literaria."],
+["¿Con quién rodó Buñuel Un chien andalou (1929)?","Con Salvador Dalí",["Con Federico García Lorca","Con Jean Epstein","Con el vizconde de Noailles"],"Buñuel","Con 25.000 pesetas de su madre; estuvo nueve meses en el Studio 28 y la elogió Eisenstein."],
+["¿Quién financió La edad de oro (1930)?","El vizconde de Noailles",["La madre de Buñuel","La MGM","Filmófono"],"Buñuel","Provocó un escándalo anticlerical y la prohibió el jefe de Policía de París."],
+["¿Qué documental de Buñuel (1932) prohibió el gobierno republicano?","Las Hurdes / Tierra sin pan",["España leal en armas","Los olvidados","Nazarín"],"Buñuel","En 1932 rompe con el surrealismo y se adhiere al Partido Comunista."],
+["¿En qué año obtiene Buñuel la nacionalidad mexicana?","1949",["1939","1958","1961"],"Buñuel","Fue uno de los unos quinientos cineastas exiliados tras la guerra."],
+["¿Qué película de Buñuel ganó la Palma de Oro y fue prohibida 16 años en España?","Viridiana (1961)",["El ángel exterminador","Tristana","Belle de jour"],"Buñuel","Palma de Oro en Cannes 1961; después rodó El ángel exterminador (1962)."],
+["¿Con qué guionista trabajó Buñuel en su etapa francesa?","Jean-Claude Carrière",["Rafael Azcona","Jean Epstein","Elías Querejeta"],"Buñuel","Con Carrière y el productor Silberman: Belle de jour, Tristana, El discreto encanto de la burguesía..."],
+["¿Cómo se titulan las memorias de Buñuel (1982)?","Mi último suspiro",["Mi vida sin mí","Los olvidados","El discreto encanto"],"Buñuel","Publicadas en 1982."],
+["¿Qué medida NO aplicó el primer franquismo al cine?","Subvención anticipada (Ley Miró)",["Censura previa","Doblaje obligatorio","NODO"],"Franquismo","La Ley Miró es de la Transición. El franquismo usó censura previa, doblaje obligatorio (1941-1946), NODO, licencias y cuota de pantalla."],
+["¿Entre qué años fue obligatorio el doblaje?","1941-1946",["1939-1945","1951-1961","1962-1967"],"Franquismo","El doblaje obligatorio también servía para controlar los diálogos."],
+["¿Cuál es el orden correcto de las etapas del cine franquista (1939-1961)?","Cruzada → Nacionalcatólico → Apertura",["Nacionalcatólico → Cruzada → Apertura","Apertura → Cruzada → Nacionalcatólico","Cruzada → Apertura → Nacionalcatólico"],"Franquismo","Cruzada (1939-45), Nacionalcatólico (1946-50) y Apertura (1951-61)."],
+["¿Qué película de 1941 tenía guion del propio Franco?","Raza",["Surcos","Marcelino, pan y vino","La torre de los siete jorobados"],"Franquismo","Raza la dirigió Sáenz de Heredia."],
+["¿Quién dirigió La torre de los siete jorobados (1944)?","Edgar Neville",["Ladislao Vajda","Nieves Conde","Sáenz de Heredia"],"Franquismo","Neville también hizo La vida en un hilo (1945)."],
+["¿Cuáles son las dos películas fundacionales de la disidencia?","Esa pareja feliz y ¡Bienvenido, Mr. Marshall!",["Surcos y Raza","Los golfos y La caza","Calle Mayor y El verdugo"],"Disidencia","Esa pareja feliz (1951) y Bienvenido, Mr. Marshall (1953)."],
+["¿En torno a qué revista se forman Berlanga y Bardem en el IIEC?","Objetivo",["Gaceta Literaria","Nuestro Cine","Fotogramas"],"Disidencia","Trabajaron con la productora Uninci."],
+["¿Qué logró Bienvenido, Mr. Marshall en 1953?","Ser la española más vista y triunfar en Cannes",["Ganar el Oscar","Ser prohibida 16 años","Ganar en Venecia"],"Disidencia","La dirigió Luis García Berlanga."],
+["¿Quién dijo que el cine español era «políticamente ineficaz, socialmente falso...»?","Bardem",["Berlanga","Buñuel","García Escudero"],"Disidencia","Lo dijo en Salamanca, 1955: «...intelectualmente ínfimo, estéticamente nulo e industrialmente raquítico»."],
+["¿En qué año se crea el IIEC, luego EOC?","1947",["1955","1962","1931"],"Disidencia","Allí se formaron Berlanga, Saura y otros."],
+["¿Cuántos cineclubs había en 1952 y en 1957?","26 y 76",["76 y 158","10 y 26","48 y 69"],"Disidencia","26 entidades cineclubistas en 1952 y 76 centros en 1957."],
+["¿Qué experiencia marcó lo «berlanguiano»?","Su paso por la División Azul para excarcelar a su padre",["Su exilio en México","Su formación con los jesuitas","Su trabajo en Hollywood"],"Berlanga y Bardem","Berlanga se alistó en la División Azul para sacar a su padre de la cárcel."],
+["¿Cuál es el sello técnico de Berlanga?","El plano-secuencia",["La doble impresión","El lenguaje elíptico","El rodaje fotograma a fotograma"],"Berlanga y Bardem","Plano largo sin cortes, lleno de personajes."],
+["¿Qué película NO es de la trilogía nacional de Berlanga?","La vaquilla",["La escopeta nacional","Patrimonio nacional","Nacional III"],"Berlanga y Bardem","La vaquilla (1984) es de Berlanga, pero no de la trilogía."],
+["¿Cómo se define el cine de Bardem?","Cine de tesis y compromiso",["Humor y parodia","Surrealismo","Musicales y flamenco"],"Berlanga y Bardem","Muerte de un ciclista (1955) y Calle Mayor (1956) son clave."],
+["¿Qué trío cultiva el esperpento y el humor negro (El pisito, El cochecito)?","Fernán-Gómez, Ferreri y Azcona",["Saura, Camus y Summers","Berlanga, Bardem y Neville","Landa, Ozores y Lazaga"],"Berlanga y Bardem","También Los chicos, Manicomio y El malvado Carabel."],
+["¿Con qué ministro llega García Escudero a la Dirección General de Cinematografía?","Fraga",["Franco","Sáenz de Heredia","Pilar Miró"],"Años 60","Fraga, en el Ministerio de Información y Turismo (1962-1967)."],
+["¿Qué subvención automática de taquilla introdujo García Escudero?","15 %",["50 %","23 %","10 %"],"Años 60","Además, 48 realizadores accedieron a la dirección en su mandato."],
+["¿Cuál es la película inicial del Nuevo Cine Español?","Los golfos (Saura, 1959)",["La caza","El espíritu de la colmena","Torerillos"],"Años 60","Muy premiado en festivales, pero ignorado por el público."],
+["¿Qué lenguaje usa el NCE para sortear la censura?","Elíptico",["Surrealista","Esperpéntico","Musical"],"Años 60","Realismo, tono documental y lenguaje elíptico."],
+["¿Dónde se celebró en 1967 el ciclo de presentación del NCE?","San Sebastián",["Salamanca","Cannes","Barcelona"],"Años 60","San Sebastián 1967."],
+["¿Quién dirigió La tía Tula (1964)?","Miguel Picazo",["Jorge Grau","Mario Camus","Manuel Summers"],"Años 60","Uno de los nombres del Nuevo Cine Español."],
+["¿Qué película de Saura es una metáfora de la Guerra Civil?","La caza (1965)",["Carmen","Deprisa, deprisa","Peppermint frappé"],"Años 60","Saura pasa del realismo a la metáfora."],
+["¿Con qué actriz trabajó Saura en su etapa con Querejeta?","Geraldine Chaplin",["Ana Torrent","Carmen Maura","Lola Flores"],"Años 60","Peppermint frappé, Stress es tres, tres y La madriguera."],
+["¿Qué caracteriza a la Escuela de Barcelona?","Experimentalismo, cultura pop y producción en cooperativa",["Realismo social y documental","Comedia del desarrollismo","Cine de propaganda"],"Años 60","Tenía más influencia europea que el NCE, pero no funcionó comercialmente."],
+["¿Qué película pertenece a la Escuela de Barcelona?","Fata Morgana (1966)",["Los golfos","Furtivos","El espontáneo"],"Años 60","También Dante no es únicamente severo (1967) y Nocturno 29 (1968)."],
+["¿Quién impulsa la «tercera vía»?","Dibildos",["Querejeta","García Escudero","Bronston"],"Años 60","Querejeta producía cine de oposición (Saura, Erice...)."],
+["¿Cuáles son las cumbres del cine de oposición?","El espíritu de la colmena y Furtivos",["Raza y Surcos","Tesis y Abre los ojos","La ciudad no es para mí y El Cid"],"Años 60","El espíritu de la colmena (Erice, 1973) y Furtivos (Borau, 1975)."],
+["¿Qué película del landismo superó los 4 millones de espectadores?","La ciudad no es para mí (1965)",["Calle Mayor","Bienvenido, Mr. Marshall","Ópera prima"],"Años 60","Vodevil del desarrollismo con Landa, Ozores y Lazaga."],
+["¿Cuántos spaghetti westerns se rodaron en siete años?","158",["69","48","500"],"Años 60","Además cine de terror con Jess Franco y Paul Naschy."],
+["¿Qué productor rodó El Cid y 55 días en Pekín en España?","Samuel Bronston",["Orson Welles","Elías Querejeta","Ricardo Urgoiti"],"Años 60","La mitad de la producción llegó a ser coproducciones."],
+["¿En qué año se suprime la censura?","1977",["1975","1982","1979"],"Transición y 80","Aun así, El crimen de Cuenca (1979) se prohibió y Pilar Miró fue procesada."],
+["¿Qué estableció la Ley Miró?","Subvención anticipada para elevar la calidad",["Doblaje obligatorio","15 % automático de taquilla","El NODO"],"Transición y 80","Subvención anticipada y cuota de pantalla."],
+["¿Cuál fue la primera película española en ganar el Oscar?","Volver a empezar (Garci, 1982)",["Mar adentro","Los santos inocentes","El sur"],"Transición y 80","José Luis Garci, 1982."],
+["¿Con qué película debutó Almodóvar (1980)?","Pepi, Luci, Bom",["Ópera prima","Tesis","Vacas"],"Transición y 80","El mismo año, Trueba abrió la comedia madrileña con Ópera prima."],
+["¿Cómo evolucionó la cuota del cine español entre 1982 y 1988?","Del 23 % al 11,5 %",["Del 11,5 % al 23 %","Del 5,8 % al 4,3 %","Se mantuvo en el 10 %"],"Transición y 80","Y las entradas por habitante bajaron de 5,8 a 4,3 entre 1977 y 1982."],
+["¿Cuántos directores debutan en los noventa (1990-1997)?","158",["27","44","48"],"Años 90","De ellos, 27 mujeres, frente a una docena en toda la historia."],
+["¿De dónde viene la cultura de la generación de los 90?","Televisión, cómic y publicidad",["Cineclubs y escuela de cine","El teatro y la zarzuela","La literatura del 98"],"Años 90","Sin cineclubismo ni escuela: su cultura es audiovisual."],
+["¿Desde qué año la financiación televisiva supera a la taquilla?","1997",["1990","1982","2004"],"Años 90","44 debutantes de 1990-1995 no hicieron una segunda película."],
+["¿Quién dirigió El día de la bestia (1995)?","Álex de la Iglesia",["Julio Medem","Alejandro Amenábar","Santiago Segura"],"Años 90","También Acción mutante (1992) y La comunidad."],
+["¿Antes de los 90, qué directoras tenían carreras consolidadas?","Pilar Miró y Josefina Molina",["Isabel Coixet e Icíar Bollaín","Gracia Querejeta y Chus Gutiérrez","Ninguna"],"Años 90","En los 90 llegan Gracia Querejeta, Chus Gutiérrez, Bollaín y Coixet."]
+];
+// [película, director, año]
+const F=[["Riña en un café","Fructuoso Gelabert","1897"],["El hotel eléctrico","Segundo de Chomón","1908"],["La aldea maldita","Florián Rey","1929"],["El negro que tenía el alma blanca","Benito Perojo","1926"],["¡Se ha fugado un preso!","Benito Perojo","1933"],["Un chien andalou","Luis Buñuel","1929"],["Viridiana","Luis Buñuel","1961"],["Los olvidados","Luis Buñuel","1950"],["Belle de jour","Luis Buñuel","1966"],["Sierra de Teruel","André Malraux","1939"],["Raza","Sáenz de Heredia","1941"],["La vida en un hilo","Edgar Neville","1945"],["Marcelino, pan y vino","Ladislao Vajda","1954"],["Surcos","Nieves Conde","1951"],["¡Bienvenido, Mr. Marshall!","Luis García Berlanga","1953"],["Plácido","Luis García Berlanga","1961"],["El verdugo","Luis García Berlanga","1963"],["La escopeta nacional","Luis García Berlanga","1978"],["Muerte de un ciclista","Juan Antonio Bardem","1955"],["Calle Mayor","Juan Antonio Bardem","1956"],["Los golfos","Carlos Saura","1959"],["La caza","Carlos Saura","1965"],["Cría cuervos","Carlos Saura","1976"],["¡Ay, Carmela!","Carlos Saura","1990"],["Torerillos","Basilio Martín Patino","1961"],["Los santos inocentes","Mario Camus","1984"],["Del rosa al amarillo","Manuel Summers","1963"],["La tía Tula","Miguel Picazo","1964"],["El espontáneo","Jorge Grau","1964"],["La busca","Angelino Fons","1966"],["El espíritu de la colmena","Víctor Erice","1973"],["El sur","Víctor Erice","1984"],["Furtivos","José Luis Borau","1975"],["Campanadas a medianoche","Orson Welles","1966"],["El crimen de Cuenca","Pilar Miró","1979"],["Volver a empezar","José Luis Garci","1982"],["Pepi, Luci, Bom","Pedro Almodóvar","1980"],["Ópera prima","Fernando Trueba","1980"],["Acción mutante","Álex de la Iglesia","1992"],["Los amantes del Círculo Polar","Julio Medem","1998"],["Tesis","Alejandro Amenábar","1996"],["Mar adentro","Alejandro Amenábar","2004"],["Los lunes al sol","Fernando León de Aranoa","2002"],["Te doy mis ojos","Icíar Bollaín","2003"],["Mi vida sin mí","Isabel Coixet","2003"]];
+
+const $=id=>document.getElementById(id), st=$("stage");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let pts=0,racha=0,rec=0,mode="quiz",ronda=[],idx=0,aciertos=0,fallos=[];
+try{rec=+localStorage.getItem("cineRec")||0}catch(e){}
+const temas=[...new Set(Q.map(q=>q[3]))];
+$("bloque").innerHTML='<option value="">Todo el temario</option>'+temas.map(t=>`<option>${esc(t)}</option>`).join("");
+function hud(){$("cPts").textContent=pts+" puntos";$("cRacha").textContent="Racha: "+racha;$("cRec").textContent="Récord: "+rec}
+hud();
+
+function dirQ(f){
+  const otros=mix([...new Set(F.map(x=>x[1]).filter(d=>d!==f[1]))]).slice(0,3);
+  return ["¿Quién dirigió «"+f[0]+"» ("+f[2]+")?",f[1],otros,"Directores",f[0]+" ("+f[2]+") es de "+f[1]+"."];
+}
+function start(){
+  const n=+$("num").value, t=$("bloque").value;
+  if(mode==="quiz") ronda=mix(Q.filter(q=>!t||q[3]===t)).slice(0,n);
+  else if(mode==="dir") ronda=mix(F).slice(0,n).map(dirQ);
+  else ronda=mix(Q.filter(q=>!t||q[3]===t));
+  idx=0;aciertos=0;fallos=[];
+  mode==="cards"?card():ask();
+}
+function ask(){
+  const q=ronda[idx], opts=mix([q[1],...q[2]]);
+  st.innerHTML=`<div class="prog"><i style="width:${idx/ronda.length*100}%"></i></div>
+  <div class="meta"><span>${esc(q[3])}</span><span>${idx+1} / ${ronda.length}</span></div>
+  <p class="q">${esc(q[0])}</p>
+  <div class="ans">${opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+  <div class="exp" id="exp"></div>
+  <div class="row" id="next" hidden><button class="btn" id="sig">${idx+1<ronda.length?"Siguiente":"Ver resultado"}</button></div>`;
+  st.querySelectorAll(".ans button").forEach(b=>b.onclick=()=>answer(b,q));
+}
+function answer(b,q){
+  const ok=b.dataset.o===q[1];
+  st.querySelectorAll(".ans button").forEach(x=>{x.disabled=true;if(x.dataset.o===q[1])x.classList.add("ok")});
+  if(ok){aciertos++;racha++;pts+=10+Math.min(racha,5)*2}else{b.classList.add("ko");racha=0;fallos.push(q)}
+  if(pts>rec){rec=pts;try{localStorage.setItem("cineRec",rec)}catch(e){}}
+  hud();
+  const e=$("exp");e.style.display="block";e.innerHTML=(ok?"<b>¡Correcto!</b> ":"<b>Casi.</b> ")+esc(q[4]);
+  $("next").hidden=false;$("sig").onclick=()=>{idx++;idx<ronda.length?ask():end()};$("sig").focus();
+}
+function end(){
+  const pc=Math.round(aciertos/ronda.length*100);
+  const msg=pc>=90?"Matrícula. Te lo sabes.":pc>=70?"Muy bien, un repaso y listo.":pc>=50?"Aprobado, pero repasa los fallos.":"Toca volver al resumen y repetir.";
+  st.innerHTML=`<div class="end"><p class="big">${aciertos}/${ronda.length}</p><h2 style="font-size:32px">${msg}</h2>
+  <div class="row"><button class="btn" id="otra">Otra ronda</button>${fallos.length?'<button class="btn2" id="rep">Repetir solo los fallos</button>':""}</div></div>
+  ${fallos.length?`<div class="fails"><h2 style="font-size:26px;margin-top:18px">Repasa esto</h2>${fallos.map(f=>`<div>${esc(f[0])}<br><b>${esc(f[1])}</b></div>`).join("")}</div>`:""}`;
+  $("otra").onclick=start;
+  if(fallos.length)$("rep").onclick=()=>{ronda=mix(fallos);idx=0;aciertos=0;fallos=[];ask()};
+}
+function card(){
+  const q=ronda[idx];
+  st.innerHTML=`<div class="meta"><span>${esc(q[3])}</span><span>${idx+1} / ${ronda.length}</span></div>
+  <div class="flip" id="flip" tabindex="0" role="button" aria-label="Dar la vuelta"><div class="front">${esc(q[0])}</div>
+  <div class="back" id="back"><b>${esc(q[1])}</b><br><span style="color:var(--soft)">${esc(q[4])}</span></div><small id="hint">Toca para ver la respuesta</small></div>
+  <div class="row"><button class="btn2" id="ant">Anterior</button><button class="btn" id="sig">Siguiente</button></div>`;
+  const flip=()=>{const b=$("back"),v=b.style.display==="block";b.style.display=v?"none":"block";$("hint").textContent=v?"Toca para ver la respuesta":"Toca para ocultar"};
+  $("flip").onclick=flip;$("flip").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}};
+  $("ant").onclick=()=>{idx=(idx-1+ronda.length)%ronda.length;card()};
+  $("sig").onclick=()=>{idx=(idx+1)%ronda.length;card()};
+}
+document.addEventListener("keydown",e=>{if(mode==="cards"&&$("sig")){if(e.key==="ArrowRight")$("sig").click();if(e.key==="ArrowLeft")$("ant").click()}});
+const modes={mQuiz:"quiz",mDir:"dir",mCards:"cards"};
+Object.keys(modes).forEach(id=>$(id).onclick=()=>{mode=modes[id];Object.keys(modes).forEach(k=>$(k).setAttribute("aria-pressed",k===id));
+  $("bloque").disabled=mode==="dir";$("num").disabled=mode==="cards";start()});
+$("bloque").onchange=start;$("num").onchange=start;
+start();
+}
+</script>
+</body>
+</html>
